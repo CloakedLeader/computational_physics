@@ -1,4 +1,14 @@
-## Match to Onsager's Solution
+# The Two Dimensional Ising Model
+
+## Introduction, Background and Physical Model
+
+## Metropolis Algorithm and Implementation
+
+## Physical Observables
+
+## Numerical Validation
+
+### Match to Onsager's Solution
 
 To measure accuracy to theoretical results I computed the mean energy per spin across different temperatures far from the critical point and averaged over $20$ independently seeded runs. These were compared with Onsager's explicit solution given by
 $$
@@ -21,7 +31,7 @@ The results of the simulations are given in the figure below
 As we can see, the calculated average energies per spin greatly agree with the exact solutuion with very small error bars. The only outlier is the lowest temperature run of $T = 1.5$. I am not yet sure why this is the case.
 
 
-## Convergence Across Independent Runs
+### Convergence Across Independent Runs
 
 To investigate statistical convergence, $20$ independently seeded Metropolis simulations were performed for each measurement length, ranging from $100$ to $100,000$ sweeps. Each simulation used a $4\times 4$ lattice at $T = 2.0$, following $10,000$ equilibration sweeps.
 
@@ -43,6 +53,13 @@ To investigate this relationship, the measured standard devations were plotted a
 
 As we can see, the measured results closely follow the expected scaling, with a gradient of $-0.502$ - incredibly close to the theoretical relationship.
 
-Although the absolute error between the Monte Carlo mean and the exact mean fluctaed between measurement lengts, all estimates remained within two standard errors of the exact result.
+Although the absolute error between the Monte Carlo mean and the exact mean fluctuated between measurement lengths, all estimates remained within two standard errors of the exact result.
 
-These results support the conclusion that the Metroplolis algorithm correctly reproduces the equilibrium average energy of the $4\times 4$ Ising model, within statistical precision of simulations.
+These results support the conclusion that my Metropolis algorithm implementation correctly reproduces the equilibrium average energy of the $4\times 4$ Ising model, within statistical precision of simulations.
+
+
+## Phase Transition and Finite-Sized Affects
+
+## Results and Discussion
+
+

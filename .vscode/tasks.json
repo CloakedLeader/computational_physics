@@ -10,7 +10,6 @@
                 "-g",
                 "-Wall",
                 "-Wextra",
-                // "-I/usr/include/eigen3",
                 "${file}",
                 "-o",
                 "${fileDirname}/${fileBasenameNoExtension}"

@@ -66,6 +66,10 @@ As we can see, the calculated average energies per spin greatly agree with the e
 
 To fix this, I implemented a Wolff cluster update during equilibration which updates an entire cluster of the same spins, following the same structure as the Metropolis algorithm, every 100 sweeps. This maintains the Metropolis simulation but also helps stop striped states from skewing measurement data.
 
+After implementing this algorithm to remove striped states I re-ran the simulations to confirm that the numerical simulation follows Onsagers solution. As you can see from the diagram below the low temperture simulation now lies directly on the curve. Hence, striping was indeed the issue and has now been remedied.
+
+
+![Agreement with Onsager's solution with Wolff clusters](figures/onsager-comparison-with-wolff.png)
 
 #### Convergence Across Independent Runs
 
@@ -85,7 +89,7 @@ where $N$ is the number of measurement sweeps.
 
 To investigate this relationship, the measured standard devations were plotted against the number of measurement sweeps on logarithmic axes, alongisde a reference curve for the $-\frac{1}{2}$ power scaling law.
 
-![Standard deviation convergence ](figures/ising-convergence.png)
+![Standard deviation convergence](figures/ising-convergence.png)
 
 As we can see, the measured results closely follow the expected scaling, with a gradient of $-0.502$ - incredibly close to the theoretical relationship.
 

@@ -21,7 +21,7 @@ def onsager_energy(T, J = 1.0):
 
 
 def plot_onsager_errors():
-    data = pd.read_csv("/home/adamp/Documents/coding/computational_physics/projects/2d_ising_model/onsager_results_w_errors.csv",
+    data = pd.read_csv("~/Documents/coding/computational_physics/projects/2d_ising_model/onsager_results.csv",
                        skipinitialspace=True)
 
     T = np.linspace(1.2, 4.0, 500)

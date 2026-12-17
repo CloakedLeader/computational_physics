@@ -193,7 +193,7 @@ class IsingSim{
             oneMetropolisSweep(T);
             if (i % 100 == 0 && i < equilSweeps / 2) {
                int size = oneWolffUpdate(T);
-               std::cout << "Cluster size: " << size << std::endl;
+            //    std::cout << "Cluster size: " << size << std::endl;
             }
         }
         for (int i = 0; i < measureSweeps; i++) {
@@ -408,6 +408,6 @@ void testLowTempStriping(int size) {
 }
 
 int main() {
-    
+    testOnsager(100);
     return 0;
 };

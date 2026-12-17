@@ -71,4 +71,5 @@ Testing/
 .cache/
 
 # macos finder files
+*.dSYM/
 .DS_Store

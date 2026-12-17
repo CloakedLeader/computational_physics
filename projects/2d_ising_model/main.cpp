@@ -57,12 +57,19 @@ class SpinLattice{
         return lattice(site.x(), site.y());
     }
 
+    const int& operator()(const int x, const int y) const {
+        return lattice(x, y);
+    }
+
     void flip(const Eigen::Array2i& site) {
         (*this)(site) *= -1;
     }
 
-    unsigned int magnetisation() {
+    unsigned int magnetisation_abs() {
         return std::abs(lattice.sum());
+    }
+    unsigned int magnetisation() {
+        return lattice.sum();
     }
 
     double energy(double J = 1.0, double h = 0.0) const {
@@ -76,6 +83,8 @@ class SpinLattice{
 
         return -J * interactionSum - h * lattice.sum();
     }
+
+    
 
     private:
         Eigen::ArrayXXi lattice;
@@ -136,7 +145,7 @@ class IsingSim{
         return lattice.energy();
     }
 
-    void oneSweep(double T) {
+    void oneMetropolisSweep(double T) {
         for (int i = 0; i < latticeSize * latticeSize; i++) {
             Eigen::Array2i pos = randomPos();
             double dE = computeEnergyChange(pos);
@@ -153,22 +162,62 @@ class IsingSim{
         }
     }
 
+    int oneWolffUpdate(double T) {
+        Eigen::Array2i pos = randomPos();
+        std::vector<Eigen::Array2i> cluster = {pos};
+        double const prob = 1 - std::exp(-2 / T);
+        int spin = lattice(pos);
+        flipSpin(pos);
+        for (std::size_t k = 0; k < cluster.size(); ++k) {
+            Eigen::Array2i centre = cluster[k];
+            Neighbours adjacent = findNeighbours(centre);
+            for (const auto& nbr : adjacent) {
+                if (lattice(nbr) == spin) {
+                    double rand = doubDist(rng);
+                    if (rand <= prob) {
+                        cluster.push_back(nbr);
+                        flipSpin(nbr);
+                    }
+                }
+            }
+        }
+        return static_cast<int>(cluster.size());
+    }
+
     std::tuple<Eigen::ArrayXi, Eigen::ArrayXd> run(int equilSweeps, int measureSweeps, double T) {
         int N = measureSweeps;
         Eigen::ArrayXi magnetisation(N);
         Eigen::ArrayXd energy(N);
 
-        for (int i = 0; i < equilSweeps; i++) { 
-            oneSweep(T);
+        for (int i = 0; i < equilSweeps; i++) {
+            oneMetropolisSweep(T);
+            if (i % 100 == 0 && i < equilSweeps / 2) {
+               int size = oneWolffUpdate(T);
+               std::cout << "Cluster size: " << size << std::endl;
+            }
         }
         for (int i = 0; i < measureSweeps; i++) {
-            oneSweep(T);
+            oneMetropolisSweep(T);
 
             magnetisation[i] = measureMag();
             energy[i] = measureEnergy();
         }
 
         return {magnetisation, energy};
+    }
+
+    std::string latticeToString() {
+        std::ostringstream os;
+        for (int i = 0; i < latticeSize; ++i) {
+            for (int j = 0; j < latticeSize; ++j) {
+                const int v = static_cast<int>(lattice(i, j));
+                os << (v > 0 ? '#' : '.');
+            }
+            os << '\n';
+        }
+        const double N = latticeSize * latticeSize;
+        os << "E = " << measureEnergy() / N << "  |m| = " << measureMag() / N << "\n\n";
+        return os.str();
     }
 
     private:
@@ -325,7 +374,40 @@ void testOnsager(int size) {
         std::cout << "All simulations are complete\n";
 }
 
+void testLowTempStriping(int size) {
+
+    constexpr int numRuns = 20;
+    std::vector<unsigned int> seeds;
+    std::mt19937 rng(1309200426);
+   
+    for (int i = 0; i < numRuns; i++) {
+        seeds.push_back(rng());
+    }
+
+    constexpr int equilSweeps = 10000;
+    constexpr int measureSweeps = 10000;
+
+    std::ofstream file("striping_results.csv");
+    if (!file) {
+        throw std::runtime_error("Could not open .csv file");
+    }
+
+    file << std::setprecision(12);
+    for (int i = 0; i < numRuns; ++i) {
+        std::cout << "Starting run " << i + 1 << '\n';
+        IsingSim sim(size, seeds[i], 0.5);
+        sim.run(equilSweeps, measureSweeps, 1.5);
+
+        file << "Run " << i + 1 << "\n\n";
+        file << sim.latticeToString();
+        file.flush();
+        std::cout << "Finished run " << i + 1 << '\n';
+
+    }
+        std::cout << "All simulations are complete\n";
+}
+
 int main() {
-    testOnsager(100);
+    
     return 0;
 };
